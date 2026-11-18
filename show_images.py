@@ -27,4 +27,4 @@ def analyse_dataset():
     plt.show()
 
 if __name__ == "__main__":
-    analyze_dataset()
+    analyse_dataset()
