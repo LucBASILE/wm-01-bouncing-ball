@@ -52,7 +52,3 @@ class ConvVAE(nn.Module):
         z = self.reparameterize(mu, logvar)
         x_hat = self.decode(z)
         return x_hat, mu, logvar
-
-
-if __name__ == "__main__":
-    pass 
