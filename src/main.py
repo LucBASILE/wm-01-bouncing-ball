@@ -129,7 +129,5 @@ def train_model():
     
     plot_metrics(metrics, "checkpoints/vae_metrics_graph.png")
 
-
 if __name__ == "__main__":
     train_model()
-
