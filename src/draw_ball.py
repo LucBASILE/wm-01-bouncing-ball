@@ -7,7 +7,7 @@ from create_dataset import BallsDataset
 
 DEVICE = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
 
-def plot_latent_manifold(model):
+def plot_latent_manifold(model, save_path: str | None = None):
     n_steps = 12
     coord = torch.linspace(-3, 3, steps=n_steps)
     grid_x, grid_y = torch.meshgrid(coord, coord, indexing="xy")
@@ -37,6 +37,10 @@ def plot_latent_manifold(model):
     plt.ylabel("μ₂")
     plt.title("Latent space (12 x 12)")
     plt.tight_layout()
+
+    if save_path is not None:
+        plt.savefig(save_path, dpi=150)
+
     plt.show()
 
 def plot_latent_space(mu, positions, save_path: str | None = None):
@@ -130,13 +134,4 @@ if __name__ == "__main__":
         mu, _ = model.encode(images)
     plot_latent_space(mu, positions, "checkpoints/vae_latent_space.png")
 
-    plot_latent_manifold(model)
-
-   
-
-
-
-
-
-
-    
+    plot_latent_manifold(model, "checkpoints/latent_manifold.png")
