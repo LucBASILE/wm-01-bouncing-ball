@@ -13,6 +13,13 @@ from vae import vae_loss, vae_train_loop, vae_eval_loop
 
 DEVICE = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
 
+BATCH_SIZE = 64
+SEED = 42
+LEARNING_RATE = 1e-3
+EPOCH = 20
+MODE_VAE = True
+BETAS = [1, 5, 15, 30, 100]
+
 
 def run_training(model, loss_fn, train_fn, eval_fn, run_name, train_dataloader, validation_dataloader):
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
@@ -42,13 +49,6 @@ def run_training(model, loss_fn, train_fn, eval_fn, run_name, train_dataloader, 
 
 
 if __name__ == "__main__":
-    BATCH_SIZE = 64
-    SEED = 42
-    LEARNING_RATE = 1e-3
-    EPOCH = 20
-    MODE_VAE = True
-    BETAS = [1, 5, 15, 30, 100]
-
     os.makedirs("checkpoints", exist_ok=True)
 
     train_dataset = BallsDataset("./data/train_dataset.npz")

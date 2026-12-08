@@ -1,11 +1,14 @@
 import matplotlib.pyplot as plt
 import torch
-import torch.nn.functional as F
 
 from convvae import ConvAutoEncoder, ConvVAE
 from create_dataset import BallsDataset
 
 DEVICE = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
+
+# Model to visualize: ConvVAE with RUN_NAME = "vae_beta1", or ConvAutoEncoder with RUN_NAME = "autoencoder"
+MODEL_CLASS = ConvVAE
+RUN_NAME = "vae_beta1"
 
 def plot_latent_manifold(model, z, n_steps: int = 20, save_path: str | None = None):
     z = z.detach().cpu()
@@ -101,16 +104,16 @@ def plot_reconstructions(originals, reconstructions, true_positions, save_path: 
 
     plt.show()
 
-def load_vae_model(model_class):
+def load_model(model_class, run_name):
     model = model_class().to(DEVICE)
-    model.load_state_dict(torch.load(f"checkpoints/{model.name}_save.pt", weights_only=True, map_location=DEVICE))
+    model.load_state_dict(torch.load(f"checkpoints/{run_name}_save.pt", weights_only=True, map_location=DEVICE))
     model.eval()
 
     return model
 
 if __name__ == "__main__":
 
-    model = load_vae_model(ConvAutoEncoder)
+    model = load_model(MODEL_CLASS, RUN_NAME)
 
     validation_dataset = BallsDataset("./data/validation_dataset.npz")
     indices = torch.randperm(len(validation_dataset))[:8]

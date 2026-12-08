@@ -70,14 +70,16 @@ A BCE of 0 is not reachable here: because of the soft edge, even a perfect predi
 
 To measure where the ball is redrawn, the center of mass of each reconstruction is compared with the true position.
 
-| Model | Mean position error |
-|---|---|
-| VAE (β = 1) | 0.12 px |
-| Autoencoder | ≈ 0.2 px |
+![Autoencoder reconstructions](figures/autoencoder_reconstructions.png)
 
-<!-- The autoencoder value was measured on 8 images only: recompute it on the full validation set before publishing. -->
+Measured on the 2,000 validation images:
 
-Both models redraw the ball with **sub-pixel precision** from only two numbers. The two numbers do contain the position.
+| Model | Mean position error | Worst image |
+|---|---|---|
+| VAE (β = 1) | 0.12 px | 0.32 px |
+| Autoencoder | 0.19 px | 10.7 px |
+
+On average, both models redraw the ball with **sub-pixel precision** from only two numbers: the two numbers do contain the position. The worst case tells them apart: a few autoencoder reconstructions put the ball more than 10 pixels away, while the VAE never misses by more than a third of a pixel. These are the images that land on the seam of the autoencoder's latent space, described below.
 
 ### Latent space: the VAE learns a smooth map of the position
 
@@ -91,14 +93,14 @@ Decoding a regular grid of latent points confirms it: everywhere, one clean ball
 
 ### Latent space: the autoencoder folds its map
 
-![Autoencoder latent space](figures/ae_latent_space.png)
+![Autoencoder latent space](figures/autoencoder_latent_space.png)
 
 The autoencoder reconstructs just as well, but its latent is very different:
 
 - it spreads from about −17 to 10, since nothing pulls it toward the origin;
 - it is made of **two lobes glued along a seam**: around the seam, points that are neighbors in the latent correspond to balls far apart in the image (see the yellow and purple points touching on the y plot).
 
-![Autoencoder decoded latent grid](figures/ae_latent_manifold.png)
+![Autoencoder decoded latent grid](figures/autoencoder_latent_manifold.png)
 
 The decoded grid shows the seam as a diagonal band of ghost images: half-visible double balls, faint blobs, tiny dots. On each side of it, the ball jumps from one part of the image to another. The decoder was only ever trained on the points where images landed, and has to improvise in between.
 
@@ -143,7 +145,7 @@ Four observations:
 uv sync
 uv run src/generate_ball_dataset.py   # writes data/train_dataset.npz and data/validation_dataset.npz
 uv run src/main.py                    # trains the VAEs (one per β) or the autoencoder, see MODE_VAE and BETAS
-uv run src/visualize.py               # reconstructions, latent space and decoded grid for one model
+uv run src/visualize.py               # reconstructions, latent space and decoded grid for one model (see MODEL_CLASS and RUN_NAME)
 uv run src/compare_betas.py           # β comparison figure
 ```
 
